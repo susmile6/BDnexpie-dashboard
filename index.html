@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<!-- saved from url=(0238)file:///Users/sukanyasaetang/Library/Application%20Support/Claude/local-agent-mode-sessions/b31719ea-7a79-45fb-b687-30d9fc231dbb/4c0a24af-a0bd-41cc-932b-4e7d12c06331/local_0bc24d61-d92a-4e49-b0e9-04b4d4f448b5/outputs/NEXPIE_Dashboard.html -->
+<html lang="th"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXPIE Sales Dashboard</title>
+<script src="./NEXPIE Sales Dashboard_files/chart.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; }
+
+  header {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border-bottom: 1px solid #334155;
+    padding: 20px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  header .logo { display: flex; align-items: center; gap: 12px; }
+  header .logo-icon {
+    width: 42px; height: 42px; border-radius: 10px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 18px; color: white;
+  }
+  header h1 { font-size: 20px; font-weight: 700; color: #f1f5f9; }
+  header .subtitle { font-size: 13px; color: #64748b; margin-top: 2px; }
+  .year-tabs { display: flex; gap: 8px; }
+  .year-tab {
+    padding: 7px 18px; border-radius: 20px; border: 1px solid #334155;
+    background: transparent; color: #94a3b8; cursor: pointer; font-size: 13px;
+    transition: all 0.2s;
+  }
+  .year-tab.active { background: #6366f1; border-color: #6366f1; color: white; }
+  .year-tab:hover:not(.active) { background: #1e293b; color: #e2e8f0; }
+
+  .container { padding: 24px 32px; max-width: 1400px; margin: 0 auto; }
+
+  /* KPI Cards */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .kpi-card {
+    background: #1e293b; border: 1px solid #334155; border-radius: 16px;
+    padding: 20px; position: relative; overflow: hidden;
+  }
+  .kpi-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  }
+  .kpi-card.purple::before { background: linear-gradient(90deg, #6366f1, #8b5cf6); }
+  .kpi-card.green::before { background: linear-gradient(90deg, #10b981, #34d399); }
+  .kpi-card.orange::before { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+  .kpi-card.blue::before { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+  .kpi-card.pink::before { background: linear-gradient(90deg, #ec4899, #f472b6); }
+
+  .kpi-label { font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+  .kpi-value { font-size: 28px; font-weight: 700; color: #f1f5f9; }
+  .kpi-value.small { font-size: 22px; }
+  .kpi-sub { font-size: 12px; color: #64748b; margin-top: 6px; }
+  .kpi-icon {
+    position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+    font-size: 32px; opacity: 0.12;
+  }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; margin-left: 6px; }
+  .badge.up { background: #064e3b; color: #34d399; }
+  .badge.down { background: #450a0a; color: #f87171; }
+
+  /* Charts Grid */
+  .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .chart-card {
+    background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 20px;
+  }
+  .chart-card.full { grid-column: 1 / -1; }
+  .chart-card.third { grid-column: span 1; }
+  .charts-3col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+  .chart-title { font-size: 14px; font-weight: 600; color: #cbd5e1; margin-bottom: 4px; }
+  .chart-sub { font-size: 12px; color: #475569; margin-bottom: 16px; }
+  .chart-wrap { position: relative; height: 220px; }
+  .chart-wrap.tall { height: 280px; }
+
+  /* Funnel */
+  .funnel { display: flex; flex-direction: column; gap: 6px; padding: 4px 0; }
+  .funnel-row { display: flex; align-items: center; gap: 10px; }
+  .funnel-bar-wrap { flex: 1; height: 28px; background: #0f172a; border-radius: 4px; overflow: hidden; }
+  .funnel-bar { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 10px; font-size: 12px; font-weight: 600; transition: width 1s ease; }
+  .funnel-label { width: 130px; font-size: 12px; color: #94a3b8; text-align: right; }
+  .funnel-count { width: 36px; font-size: 12px; font-weight: 700; color: #f1f5f9; text-align: right; }
+
+  /* Win Deals Table */
+  .deals-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .deals-table th { text-align: left; padding: 8px 12px; color: #64748b; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid #334155; }
+  .deals-table td { padding: 10px 12px; border-bottom: 1px solid #1e293b; }
+  .deals-table tr:last-child td { border-bottom: none; }
+  .deals-table tr:hover td { background: #243044; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .pill.won { background: #064e3b; color: #34d399; }
+  .pill.in-progress { background: #1e3a5f; color: #60a5fa; }
+  .pill.flowstack { background: #2e1065; color: #a78bfa; }
+  .pill.nexiiot { background: #1c3456; color: #38bdf8; }
+
+  /* Owner Bar */
+  .owner-bar { display: flex; gap: 0; border-radius: 10px; overflow: hidden; height: 32px; margin-top: 8px; }
+  .owner-seg { display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: white; transition: all 0.3s; }
+
+  /* Legend */
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #94a3b8; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  .section-label { font-size: 11px; color: #475569; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+
+  /* Add Button */
+  .btn-add {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 20px; border-radius: 20px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border: none; color: white; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: opacity 0.2s; white-space: nowrap;
+  }
+  .btn-add:hover { opacity: 0.85; }
+
+  /* Modal Overlay */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.65); z-index: 1000;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #1e293b; border: 1px solid #334155; border-radius: 20px;
+    padding: 28px; width: 520px; max-width: 95vw; max-height: 90vh;
+    overflow-y: auto; position: relative;
+  }
+  .modal-title { font-size: 17px; font-weight: 700; color: #f1f5f9; margin-bottom: 6px; }
+  .modal-sub { font-size: 12px; color: #64748b; margin-bottom: 24px; }
+  .modal-close {
+    position: absolute; top: 16px; right: 18px;
+    background: none; border: none; color: #64748b; font-size: 22px; cursor: pointer; line-height: 1;
+  }
+  .modal-close:hover { color: #f1f5f9; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-label { font-size: 12px; color: #94a3b8; font-weight: 500; }
+  .form-input, .form-select {
+    background: #0f172a; border: 1px solid #334155; border-radius: 10px;
+    padding: 9px 12px; color: #f1f5f9; font-size: 13px;
+    outline: none; transition: border-color 0.2s; width: 100%;
+  }
+  .form-input:focus, .form-select:focus { border-color: #6366f1; }
+  .form-select option { background: #1e293b; }
+
+  .form-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+  .btn-cancel {
+    padding: 9px 20px; border-radius: 10px;
+    background: #0f172a; border: 1px solid #334155;
+    color: #94a3b8; font-size: 13px; cursor: pointer;
+  }
+  .btn-cancel:hover { color: #f1f5f9; }
+  .btn-submit {
+    padding: 9px 24px; border-radius: 10px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border: none; color: white; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .btn-submit:hover { opacity: 0.85; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: #10b981; color: white; padding: 12px 20px;
+    border-radius: 12px; font-size: 13px; font-weight: 600;
+    opacity: 0; transform: translateY(10px);
+    transition: all 0.3s; z-index: 2000; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Login Screen */
+  .login-screen {
+    position: fixed; inset: 0; background: #0f172a;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 9999; flex-direction: column; gap: 0;
+  }
+  .login-box {
+    background: #1e293b; border: 1px solid #334155; border-radius: 24px;
+    padding: 40px 36px; width: 380px; max-width: 95vw; text-align: center;
+  }
+  .login-logo {
+    width: 56px; height: 56px; border-radius: 16px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 900; color: white;
+    margin: 0 auto 20px;
+  }
+  .login-title { font-size: 20px; font-weight: 700; color: #f1f5f9; margin-bottom: 6px; }
+  .login-sub { font-size: 13px; color: #64748b; margin-bottom: 28px; }
+  .login-input {
+    width: 100%; background: #0f172a; border: 1px solid #334155;
+    border-radius: 12px; padding: 12px 16px; color: #f1f5f9;
+    font-size: 15px; outline: none; text-align: center;
+    letter-spacing: 0.1em; margin-bottom: 14px;
+    transition: border-color 0.2s;
+  }
+  .login-input:focus { border-color: #6366f1; }
+  .login-input.error { border-color: #ef4444; animation: shake 0.3s; }
+  .login-btn {
+    width: 100%; padding: 12px; border-radius: 12px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border: none; color: white; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: opacity 0.2s;
+  }
+  .login-btn:hover { opacity: 0.85; }
+  .login-err { font-size: 12px; color: #ef4444; margin-top: 10px; min-height: 18px; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .charts-grid, .charts-3col { grid-template-columns: 1fr; }
+    .chart-card.full { grid-column: 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div class="login-screen" id="loginScreen" style="display: none;">
+  <div class="login-box">
+    <div class="login-logo">N</div>
+    <div class="login-title">NEXPIE Dashboard</div>
+    <div class="login-sub">กรุณาใส่รหัสผ่านเพื่อเข้าใช้งาน</div>
+    <input class="login-input" id="loginInput" type="password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key===&#39;Enter&#39;) doLogin()">
+    <button class="login-btn" onclick="doLogin()">เข้าสู่ระบบ</button>
+    <div class="login-err" id="loginErr"></div>
+  </div>
+</div>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">N</div>
+    <div>
+      <h1>NEXPIE Sales Dashboard</h1>
+      <div class="subtitle">ข้อมูล ณ วันที่ 25 มิถุนายน 2569</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div class="year-tabs">
+      <button class="year-tab active" onclick="setYear(2026, this)">2026</button>
+      <button class="year-tab" onclick="setYear(2025, this)">2025</button>
+    </div>
+    <button class="btn-add" onclick="openModal()">＋ เพิ่มข้อมูล</button>
+  </div>
+</header>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeOnOverlay(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="modal-title">เพิ่มข้อมูลลูกค้า</div>
+    <div class="modal-sub">ข้อมูลจะอัปเดต Dashboard ทันทีในปีที่เลือกอยู่ (<span id="modalYear">2026</span>)</div>
+
+    <div class="form-grid">
+      <div class="form-group full">
+        <label class="form-label">ชื่อลูกค้า *</label>
+        <input class="form-input" id="f_name" type="text" placeholder="เช่น บริษัท ABC จำกัด">
+      </div>
+      <div class="form-group">
+        <label class="form-label">ประเภทลูกค้า</label>
+        <select class="form-select" id="f_type">
+          <option value="Enduser">Enduser</option>
+          <option value="Partner">Partner</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Service</label>
+        <select class="form-select" id="f_service">
+          <option value="Flowstack on cloud">Flowstack on Cloud</option>
+          <option value="Flowstack License">Flowstack License</option>
+          <option value="Nexiiot">Nexiiot</option>
+          <option value="ThinkStack">ThinkStack</option>
+          <option value="อื่นๆ">อื่นๆ</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Stage</label>
+        <select class="form-select" id="f_stage">
+          <option value="0 : ฐานลูกค้า">0 : ฐานลูกค้า</option>
+          <option value="1 : ติดต่อลูกค้าแล้ว">1 : ติดต่อลูกค้าแล้ว</option>
+          <option value="2.1 : เข้าพบแล้วสนใจ">2.1 : เข้าพบแล้วสนใจ</option>
+          <option value="2.2 Solution">2.2 : Solution</option>
+          <option value="3.1 : POC">3.1 : POC</option>
+          <option value="3.2 : QT">3.2 : QT</option>
+          <option value="4 : ซื้อแล้ว">4 : ซื้อแล้ว</option>
+          <option value="6 : ไม่สนใจ">6 : ไม่สนใจ</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Pipeline Status</label>
+        <select class="form-select" id="f_status">
+          <option value="">— ไม่มี —</option>
+          <option value="O">O — Ongoing (ปิดได้แล้ว)</option>
+          <option value="W">W — Win</option>
+          <option value="Lost">Lost</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Owner (BD)</label>
+        <select class="form-select" id="f_owner">
+          <option value="Kookkik">Kookkik</option>
+          <option value="Mew">Mew</option>
+          <option value="อื่นๆ">อื่นๆ</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Revenue (บาท/ปี)</label>
+        <input class="form-input" id="f_revenue" type="number" placeholder="เช่น 120000" min="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">เดือนที่ประชุม</label>
+        <select class="form-select" id="f_month"><option value="">— ไม่ระบุ —</option><option value="ม.ค. 26">ม.ค. 26</option><option value="ก.พ. 26">ก.พ. 26</option><option value="มี.ค. 26">มี.ค. 26</option><option value="เม.ย. 26">เม.ย. 26</option><option value="พ.ค. 26">พ.ค. 26</option><option value="มิ.ย. 26">มิ.ย. 26</option><option value="ก.ค. 26">ก.ค. 26</option><option value="ส.ค. 26">ส.ค. 26</option><option value="ก.ย. 26">ก.ย. 26</option><option value="ต.ค. 26">ต.ค. 26</option><option value="พ.ย. 26">พ.ย. 26</option><option value="ธ.ค. 26">ธ.ค. 26</option></select>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn-cancel" onclick="closeModal()">ยกเลิก</button>
+      <button class="btn-submit" onclick="submitEntry()">บันทึกข้อมูล</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">✓ เพิ่มข้อมูลสำเร็จ!</div>
+
+<div class="container">
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid" id="kpiGrid">
+    <div class="kpi-card purple">
+      <div class="kpi-icon">👥</div>
+      <div class="kpi-label">ลูกค้าทั้งหมด</div>
+      <div class="kpi-value">200</div>
+      <div class="kpi-sub">Enduser 184 · Partner 16</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-icon">💰</div>
+      <div class="kpi-label">Revenue (Pipeline)</div>
+      <div class="kpi-value small">฿467,500</div>
+      <div class="kpi-sub">ปี 2025: ฿630,290</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-icon">🏆</div>
+      <div class="kpi-label">Win / Ongoing Deals</div>
+      <div class="kpi-value">6</div>
+      <div class="kpi-sub">Pipeline Status: O / W</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-icon">📅</div>
+      <div class="kpi-label">จำนวน Meeting</div>
+      <div class="kpi-value">100</div>
+      <div class="kpi-sub">รวมทุกเดือนปี 2026</div>
+    </div>
+  </div>
+
+  <!-- Row 1: Monthly Trend + Pipeline Funnel -->
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">การประชุมลูกค้ารายเดือน</div>
+      <div class="chart-sub" id="trendSub">จำนวน Meeting ปี 2026</div>
+      <div class="chart-wrap">
+        <canvas id="trendChart" width="1236" height="440" style="display: block; box-sizing: border-box; height: 220px; width: 618px;"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Sales Pipeline Funnel</div>
+      <div class="chart-sub" id="funnelSub">สถานะ Stage ปี 2026</div>
+      <div class="funnel" id="funnelChart">
+      <div class="funnel-row">
+        <div class="funnel-label">ฐานลูกค้า</div>
+        <div class="funnel-bar-wrap">
+          <div class="funnel-bar" style="width:100%; background:#475569">
+            
+          </div>
+        </div>
+        <div class="funnel-count">91</div>
+      </div>
+    
+      <div class="funnel-row">
+        <div class="funnel-label">ติดต่อแล้ว</div>
+        <div class="funnel-bar-wrap">
+          <div class="funnel-bar" style="width:10%; background:#6366f1">
+            
+          </div>
+        </div>
+        <div class="funnel-count">9</div>
+      </div>
+    
+      <div class="funnel-row">
+        <div class="funnel-label">เข้าพบ / สนใจ</div>
+        <div class="funnel-bar-wrap">
+          <div class="funnel-bar" style="width:13%; background:#8b5cf6">
+            
+          </div>
+        </div>
+        <div class="funnel-count">12</div>
+      </div>
+    
+      <div class="funnel-row">
+        <div class="funnel-label">Solution</div>
+        <div class="funnel-bar-wrap">
+          <div class="funnel-bar" style="width:10%; background:#a78bfa">
+            
+          </div>
+        </div>
+        <div class="funnel-count">4</div>
+      </div>
+    
+      <div class="funnel-row">
+        <div class="funnel-label">POC</div>
+        <div class="funnel-bar-wrap">
+          <div class="funnel-bar" style="width:10%; background:#f59e0b">
+            
+          </div>
+        </div>
+        <div class="funnel-count">2</div>
+      </div>
+    
+      <div class="funnel-row">
+        <div class="funnel-label">ซื้อแล้ว</div>
+        <div class="funnel-bar-wrap">
+          <div class="funnel-bar" style="width:10%; background:#10b981">
+            
+          </div>
+        </div>
+        <div class="funnel-count">4</div>
+      </div>
+    
+      <div class="funnel-row">
+        <div class="funnel-label">ไม่สนใจ</div>
+        <div class="funnel-bar-wrap">
+          <div class="funnel-bar" style="width:86%; background:#ef4444">
+            
+          </div>
+        </div>
+        <div class="funnel-count">78</div>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <!-- Row 2: Service Pie + Business Type + Owner -->
+  <div class="charts-3col">
+    <div class="chart-card">
+      <div class="chart-title">สัดส่วน Service</div>
+      <div class="chart-sub" id="pieSub">ปี 2026</div>
+      <div class="chart-wrap">
+        <canvas id="pieChart" width="785" height="440" style="display: block; box-sizing: border-box; height: 220px; width: 392px;"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">ประเภทธุรกิจลูกค้า (Top 6)</div>
+      <div class="chart-sub" id="bizSub">จากชีต Data Customer 2026</div>
+      <div class="chart-wrap">
+        <canvas id="bizChart" width="785" height="440" style="display: block; box-sizing: border-box; height: 220px; width: 392px;"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Customer Type</div>
+      <div class="chart-sub" id="typeSub">ปี 2026</div>
+      <div class="chart-wrap" style="height:160px;">
+        <canvas id="typeChart" width="785" height="320" style="display: block; box-sizing: border-box; height: 160px; width: 392px;"></canvas>
+      </div>
+      <div style="margin-top:16px;">
+        <div class="chart-title" style="margin-bottom:8px;">สัดส่วน Owner (BD)</div>
+        <div class="chart-sub" id="ownerSub">Owner (BD) ปี 2026</div>
+        <div class="owner-bar" id="ownerBar"><div class="owner-seg" style="width:49%;background:#6366f1" title="Kookkik: 55">49%</div><div class="owner-seg" style="width:51%;background:#10b981" title="Mew: 57">51%</div></div>
+        <div class="legend" id="ownerLegend">
+    <div class="legend-item">
+      <div class="legend-dot" style="background:#6366f1"></div>
+      Kookkik: 55
+    </div>
+  
+    <div class="legend-item">
+      <div class="legend-dot" style="background:#10b981"></div>
+      Mew: 57
+    </div>
+  </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 3: Win Deals Table -->
+  <div class="chart-card full" id="dealsSection">
+    <div class="chart-title">Deal ที่ปิดได้ (Won / In Progress)</div>
+    <div class="chart-sub" id="dealSub">ปี 2026 — Pipeline Status: O = Ongoing (ปิดได้แล้ว), W = Win</div>
+    <table class="deals-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>ชื่อลูกค้า</th>
+          <th>Service</th>
+          <th>Stage</th>
+          <th>Status</th>
+          <th style="text-align:right">Revenue (บาท/ปี)</th>
+        </tr>
+      </thead>
+      <tbody id="dealsBody">
+      <tr>
+        <td style="color:#475569">1</td>
+        <td style="font-weight:600;color:#f1f5f9">มูฟฟาสท์</td>
+        <td><span class="pill flowstack">Flowstack on cloud</span></td>
+        <td style="color:#94a3b8;font-size:12px">4 : ซื้อแล้ว</td>
+        <td><span class="pill won">Ongoing</span></td>
+        <td style="text-align:right;font-weight:700;color:#34d399">฿144,000</td>
+      </tr>
+    
+      <tr>
+        <td style="color:#475569">2</td>
+        <td style="font-weight:600;color:#f1f5f9">ไดซิน</td>
+        <td><span class="pill flowstack">Flowstack on cloud</span></td>
+        <td style="color:#94a3b8;font-size:12px">2.2 Solution</td>
+        <td><span class="pill in-progress">Win</span></td>
+        <td style="text-align:right;font-weight:700;color:#34d399">฿126,000</td>
+      </tr>
+    
+      <tr>
+        <td style="color:#475569">3</td>
+        <td style="font-weight:600;color:#f1f5f9">แลนด์อินโฟ คอนเน็กต์</td>
+        <td><span class="pill flowstack">Flowstack on cloud</span></td>
+        <td style="color:#94a3b8;font-size:12px">4 : ซื้อแล้ว</td>
+        <td><span class="pill won">Ongoing</span></td>
+        <td style="text-align:right;font-weight:700;color:#34d399">฿74,400</td>
+      </tr>
+    
+      <tr>
+        <td style="color:#475569">4</td>
+        <td style="font-weight:600;color:#f1f5f9">อินเทอร์เน็ตประเทศไทย</td>
+        <td><span class="pill flowstack">Flowstack License</span></td>
+        <td style="color:#94a3b8;font-size:12px">4 : ซื้อแล้ว</td>
+        <td><span class="pill won">Ongoing</span></td>
+        <td style="text-align:right;font-weight:700;color:#34d399">฿67,000</td>
+      </tr>
+    
+      <tr>
+        <td style="color:#475569">5</td>
+        <td style="font-weight:600;color:#f1f5f9">ไทยนิปปอน เซอิกิ</td>
+        <td><span class="pill flowstack">Flowstack License</span></td>
+        <td style="color:#94a3b8;font-size:12px">4 : ซื้อแล้ว</td>
+        <td><span class="pill won">Ongoing</span></td>
+        <td style="text-align:right;font-weight:700;color:#34d399">฿44,100</td>
+      </tr>
+    
+      <tr>
+        <td style="color:#475569">6</td>
+        <td style="font-weight:600;color:#f1f5f9">สเปเชียลตี้ อินโนเวชั่น</td>
+        <td><span class="pill nexiiot">Nexiiot</span></td>
+        <td style="color:#94a3b8;font-size:12px">6 : ไม่สนใจ</td>
+        <td><span class="pill in-progress">Win</span></td>
+        <td style="text-align:right;font-weight:700;color:#34d399">฿12,000</td>
+      </tr>
+    </tbody>
+    </table>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ======================== DATA ========================
+const data = {
+  2026: {
+    total: 200,
+    enduser: 184,
+    partner: 16,
+    revenue: 467500,
+    winDeals: 6,
+    meetings: {
+      labels: ['ต.ค. 25','พ.ย. 25','ธ.ค. 25','ม.ค. 26','ก.พ. 26','มี.ค. 26','เม.ย. 26','พ.ค. 26','มิ.ย. 26'],
+      values: [1, 1, 3, 17, 17, 28, 10, 14, 9]
+    },
+    stages: [
+      { label: 'ฐานลูกค้า (0)', count: 91, color: '#475569' },
+      { label: 'ติดต่อแล้ว (1)', count: 9, color: '#6366f1' },
+      { label: 'เข้าพบ / สนใจ (2.1)', count: 12, color: '#8b5cf6' },
+      { label: 'Solution (2.2)', count: 4, color: '#a78bfa' },
+      { label: 'POC (3.1)', count: 2, color: '#f59e0b' },
+      { label: 'ซื้อแล้ว (4)', count: 4, color: '#10b981' },
+      { label: 'ไม่สนใจ (6)', count: 78, color: '#ef4444' },
+    ],
+    services: {
+      labels: ['Flowstack on Cloud', 'Nexiiot', 'Flowstack License'],
+      values: [100, 8, 5],
+      colors: ['#6366f1', '#38bdf8', '#a78bfa']
+    },
+    bizTypes: {
+      labels: ['วัสดุอุตสาหกรรม\nและเครื่องจักร', 'SI', 'ชิ้นส่วน\nยานยนต์', 'อาหาร\nและเครื่องดื่ม', 'ชิ้นส่วน\nอิเล็กทรอนิกส์', 'อุปโภค\nบริโภค'],
+      values: [104, 14, 13, 11, 10, 8],
+      colors: ['#6366f1','#8b5cf6','#a78bfa','#3b82f6','#60a5fa','#93c5fd']
+    },
+    owners: { Kookkik: 55, Mew: 57 },
+    deals: [
+      { name: 'มูฟฟาสท์', service: 'Flowstack on cloud', stage: '4 : ซื้อแล้ว', status: 'O', revenue: 144000 },
+      { name: 'ไดซิน', service: 'Flowstack on cloud', stage: '2.2 Solution', status: 'W', revenue: 126000 },
+      { name: 'แลนด์อินโฟ คอนเน็กต์', service: 'Flowstack on cloud', stage: '4 : ซื้อแล้ว', status: 'O', revenue: 74400 },
+      { name: 'อินเทอร์เน็ตประเทศไทย', service: 'Flowstack License', stage: '4 : ซื้อแล้ว', status: 'O', revenue: 67000 },
+      { name: 'ไทยนิปปอน เซอิกิ', service: 'Flowstack License', stage: '4 : ซื้อแล้ว', status: 'O', revenue: 44100 },
+      { name: 'สเปเชียลตี้ อินโนเวชั่น', service: 'Nexiiot', stage: '6 : ไม่สนใจ', status: 'W', revenue: 12000 },
+    ]
+  },
+  2025: {
+    total: 503,
+    enduser: 366,
+    partner: 137,
+    revenue: 630290,
+    winDeals: 1,
+    meetings: {
+      labels: ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'],
+      values: [57, 37, 44, 48, 28, 29, 34, 26, 16, 8, 20, 16]
+    },
+    stages: [
+      { label: 'ฐานลูกค้า (0)', count: 58, color: '#475569' },
+      { label: 'ติดต่อแล้ว (1)', count: 28, color: '#6366f1' },
+      { label: 'เข้าพบ / สนใจ (2.1)', count: 12, color: '#8b5cf6' },
+      { label: 'Solution (2.2)', count: 4, color: '#a78bfa' },
+      { label: 'POC (3.1)', count: 4, color: '#f59e0b' },
+      { label: 'QT (3.2)', count: 1, color: '#fbbf24' },
+      { label: 'ซื้อแล้ว (4)', count: 4, color: '#10b981' },
+      { label: 'ไม่สนใจ (6)', count: 391, color: '#ef4444' },
+    ],
+    services: {
+      labels: ['Flowstack on Cloud', 'Nexiiot', 'Flowstack License', 'ThinkStack'],
+      values: [404, 27, 12, 1],
+      colors: ['#6366f1', '#38bdf8', '#a78bfa', '#34d399']
+    },
+    bizTypes: {
+      labels: ['Flowstack\non Cloud', 'Nexiiot', 'Flowstack\nLicense', 'ThinkStack'],
+      values: [404, 27, 12, 1],
+      colors: ['#6366f1','#8b5cf6','#a78bfa','#3b82f6']
+    },
+    owners: { Nexpie: 443 },
+    deals: [
+      { name: 'อาร์แอนด์ดีคอมพิวเตอร์', service: 'Nexiiot', stage: '4 : ซื้อแล้ว', status: 'O', revenue: 1290 },
+    ]
+  }
+};
+
+// ======================== LOGIN ========================
+// รหัสผ่านเริ่มต้น: nexpie2026  (SHA-256 hash ด้านล่าง)
+// เปลี่ยนรหัสผ่าน: รันคำสั่ง python3 -c "import hashlib; print(hashlib.sha256('รหัสใหม่'.encode()).hexdigest())"
+// แล้วแทนที่ค่า PASS_HASH ด้านล่าง
+const PASS_HASH = 'adc949053d041a62aa7708b4ad41618753ce3f37ef99aab0d54c781313c5d14a';
+const SESSION_KEY = 'nexpie_auth';
+
+async function sha256(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+async function doLogin() {
+  const input = document.getElementById('loginInput');
+  const err   = document.getElementById('loginErr');
+  const hash  = await sha256(input.value);
+  if (hash === PASS_HASH) {
+    sessionStorage.setItem(SESSION_KEY, '1');
+    document.getElementById('loginScreen').style.display = 'none';
+    init();
+  } else {
+    input.classList.add('error');
+    err.textContent = 'รหัสผ่านไม่ถูกต้อง';
+    input.value = '';
+    setTimeout(() => input.classList.remove('error'), 400);
+  }
+}
+
+function checkSession() {
+  if (sessionStorage.getItem(SESSION_KEY) === '1') {
+    document.getElementById('loginScreen').style.display = 'none';
+    init();
+  }
+  // else: login screen stays visible
+}
+
+// ======================== FIREBASE REST API ========================
+const DB_URL = 'https://bdnexpie-default-rtdb.asia-southeast1.firebasedatabase.app/entries.json';
+
+async function saveEntryToFirebase(entry) {
+  try {
+    await fetch(DB_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(entry)
+    });
+  } catch(e) { console.error('Firebase save error:', e); }
+}
+
+async function loadEntriesFromFirebase() {
+  try {
+    const res = await fetch(DB_URL);
+    if (!res.ok) return;
+    const saved = await res.json();
+    if (!saved) return;
+    Object.values(saved).forEach(entry => applyEntry(entry, false));
+  } catch(e) { console.error('Firebase load error:', e); }
+}
+
+function applyEntry(entry, rerender = true) {
+  const d = data[entry.year];
+  if (!d) return;
+
+  d.total += 1;
+  if (entry.type === 'Enduser') d.enduser += 1;
+  else d.partner += 1;
+
+  if (entry.revenue > 0) d.revenue += entry.revenue;
+
+  // Stage
+  const stageMap = {
+    '0 : ฐานลูกค้า': 'ฐานลูกค้า', '1 : ติดต่อลูกค้าแล้ว': 'ติดต่อแล้ว',
+    '2.1 : เข้าพบแล้วสนใจ': 'เข้าพบ / สนใจ', '2.2 Solution': 'Solution',
+    '3.1 : POC': 'POC', '3.2 : QT': 'QT',
+    '4 : ซื้อแล้ว': 'ซื้อแล้ว', '6 : ไม่สนใจ': 'ไม่สนใจ',
+  };
+  const stageLabel = stageMap[entry.stage] || entry.stage.split(':')[0].trim();
+  const existingStage = d.stages.find(s => s.label.toLowerCase().includes(stageLabel.toLowerCase()));
+  if (existingStage) existingStage.count += 1;
+  else d.stages.push({ label: stageLabel, count: 1, color: '#64748b' });
+
+  // Service
+  const svcIdx = d.services.labels.findIndex(l => l.toLowerCase() === entry.service.toLowerCase());
+  if (svcIdx >= 0) d.services.values[svcIdx] += 1;
+  else {
+    d.services.labels.push(entry.service);
+    d.services.values.push(1);
+    const extra = ['#34d399','#fbbf24','#f472b6','#fb923c'];
+    d.services.colors.push(extra[d.services.colors.length % extra.length]);
+  }
+
+  // Month
+  if (entry.month) {
+    const mIdx = d.meetings.labels.indexOf(entry.month);
+    if (mIdx >= 0) d.meetings.values[mIdx] += 1;
+    else { d.meetings.labels.push(entry.month); d.meetings.values.push(1); }
+  }
+
+  // Owner
+  if (entry.owner) {
+    d.owners[entry.owner] = (d.owners[entry.owner] || 0) + 1;
+  }
+
+  // Deal
+  if ((entry.status === 'O' || entry.status === 'W') && entry.revenue > 0) {
+    d.deals.push({ name: entry.name, service: entry.service, stage: entry.stage, status: entry.status, revenue: entry.revenue });
+    d.winDeals += 1;
+  }
+
+  if (rerender) renderAll(currentYear);
+}
+
+// ======================== CHART INSTANCES ========================
+let trendChart, pieChart, bizChart, typeChart;
+let currentYear = 2026;
+
+function fmt(n) {
+  return n.toLocaleString('th-TH');
+}
+
+function setYear(year, btn) {
+  document.querySelectorAll('.year-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentYear = year;
+  renderAll(year);
+}
+
+function renderKPI(year) {
+  const d = data[year];
+  const grid = document.getElementById('kpiGrid');
+  const prevRevLabel = year === 2026 ? `ปี 2025: ฿${fmt(630290)}` : 'ปี 2024: ไม่มีข้อมูล';
+  grid.innerHTML = `
+    <div class="kpi-card purple">
+      <div class="kpi-icon">👥</div>
+      <div class="kpi-label">ลูกค้าทั้งหมด</div>
+      <div class="kpi-value">${fmt(d.total)}</div>
+      <div class="kpi-sub">Enduser ${fmt(d.enduser)} · Partner ${fmt(d.partner)}</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-icon">💰</div>
+      <div class="kpi-label">Revenue (Pipeline)</div>
+      <div class="kpi-value small">฿${fmt(d.revenue)}</div>
+      <div class="kpi-sub">${prevRevLabel}</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-icon">🏆</div>
+      <div class="kpi-label">Win / Ongoing Deals</div>
+      <div class="kpi-value">${d.winDeals}</div>
+      <div class="kpi-sub">Pipeline Status: O / W</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-icon">📅</div>
+      <div class="kpi-label">จำนวน Meeting</div>
+      <div class="kpi-value">${fmt(d.meetings.values.reduce((a,b)=>a+b,0))}</div>
+      <div class="kpi-sub">รวมทุกเดือนปี ${year}</div>
+    </div>
+  `;
+}
+
+function renderTrend(year) {
+  const d = data[year];
+  document.getElementById('trendSub').textContent = `จำนวน Meeting ปี ${year}`;
+  if (trendChart) trendChart.destroy();
+  trendChart = new Chart(document.getElementById('trendChart'), {
+    type: 'bar',
+    data: {
+      labels: d.meetings.labels,
+      datasets: [{
+        label: 'Meetings',
+        data: d.meetings.values,
+        backgroundColor: d.meetings.values.map((v, i) => {
+          const max = Math.max(...d.meetings.values);
+          return v === max ? '#6366f1' : 'rgba(99,102,241,0.35)';
+        }),
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: '#1e293b' }, ticks: { color: '#64748b', font: { size: 11 } } },
+        y: { grid: { color: '#243044' }, ticks: { color: '#64748b', font: { size: 11 } }, beginAtZero: true }
+      }
+    }
+  });
+}
+
+function renderFunnel(year) {
+  const d = data[year];
+  document.getElementById('funnelSub').textContent = `สถานะ Stage ปี ${year}`;
+  // Filter out "ไม่สนใจ" for funnel (show active pipeline)
+  const active = d.stages.filter(s => !s.label.includes('ไม่สนใจ'));
+  const lost = d.stages.find(s => s.label.includes('ไม่สนใจ'));
+  const maxCount = Math.max(...active.map(s => s.count), lost ? lost.count : 0);
+
+  const allStages = [...active, ...(lost ? [lost] : [])];
+  const container = document.getElementById('funnelChart');
+  container.innerHTML = allStages.map(s => {
+    const pct = Math.max(10, Math.round((s.count / maxCount) * 100));
+    return `
+      <div class="funnel-row">
+        <div class="funnel-label">${s.label.split('(')[0].trim()}</div>
+        <div class="funnel-bar-wrap">
+          <div class="funnel-bar" style="width:${pct}%; background:${s.color}">
+            ${s.count > 2 ? '' : ''}
+          </div>
+        </div>
+        <div class="funnel-count">${s.count}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderPie(year) {
+  const d = data[year];
+  document.getElementById('pieSub').textContent = `ปี ${year}`;
+  if (pieChart) pieChart.destroy();
+  pieChart = new Chart(document.getElementById('pieChart'), {
+    type: 'doughnut',
+    data: {
+      labels: d.services.labels,
+      datasets: [{
+        data: d.services.values,
+        backgroundColor: d.services.colors,
+        borderWidth: 2,
+        borderColor: '#1e293b',
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '62%',
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { color: '#94a3b8', font: { size: 11 }, padding: 12, boxWidth: 10, boxHeight: 10 }
+        }
+      }
+    }
+  });
+}
+
+function renderBiz(year) {
+  const d = data[year];
+  document.getElementById('bizSub').textContent = year === 2026 ? 'จากชีต Data Customer 2026' : 'จากชีต Data Customer 2025';
+
+  const labels = year === 2026
+    ? ['วัสดุอุตสาหกรรม', 'SI', 'ชิ้นส่วนยานยนต์', 'อาหาร/เครื่องดื่ม', 'ชิ้นส่วนอิเล็กทรอนิกส์', 'อุปโภคบริโภค']
+    : ['Flowstack Cloud', 'Nexiiot', 'Flowstack License', 'ThinkStack'];
+  const values = year === 2026 ? [104, 14, 13, 11, 10, 8] : [404, 27, 12, 1];
+
+  if (bizChart) bizChart.destroy();
+  bizChart = new Chart(document.getElementById('bizChart'), {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: values,
+        backgroundColor: ['#6366f1','#8b5cf6','#a78bfa','#7c3aed','#4f46e5','#818cf8'],
+        borderRadius: 6, borderSkipped: false
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: '#243044' }, ticks: { color: '#64748b', font: { size: 11 } }, beginAtZero: true },
+        y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 11 } } }
+      }
+    }
+  });
+}
+
+function renderType(year) {
+  const d = data[year];
+  document.getElementById('typeSub').textContent = `ปี ${year}`;
+  if (typeChart) typeChart.destroy();
+  typeChart = new Chart(document.getElementById('typeChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Enduser', 'Partner'],
+      datasets: [{
+        data: [d.enduser, d.partner],
+        backgroundColor: ['#6366f1', '#38bdf8'],
+        borderWidth: 2, borderColor: '#1e293b', hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '65%',
+      plugins: {
+        legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 11 }, padding: 10, boxWidth: 10 } }
+      }
+    }
+  });
+}
+
+function renderOwner(year) {
+  const d = data[year];
+  document.getElementById('ownerSub').textContent = `Owner (BD) ปี ${year}`;
+  const bar = document.getElementById('ownerBar');
+  const legend = document.getElementById('ownerLegend');
+  const owners = d.owners;
+  const total = Object.values(owners).reduce((a,b)=>a+b,0);
+  const colors = ['#6366f1','#10b981','#f59e0b','#38bdf8'];
+  let i = 0;
+  bar.innerHTML = Object.entries(owners).map(([name, count]) => {
+    const pct = Math.round((count / total) * 100);
+    const c = colors[i++];
+    return `<div class="owner-seg" style="width:${pct}%;background:${c}" title="${name}: ${count}">${pct}%</div>`;
+  }).join('');
+  legend.innerHTML = Object.entries(owners).map(([name, count], idx) => `
+    <div class="legend-item">
+      <div class="legend-dot" style="background:${colors[idx]}"></div>
+      ${name}: ${count}
+    </div>
+  `).join('');
+}
+
+function renderDeals(year) {
+  const d = data[year];
+  document.getElementById('dealSub').textContent = `ปี ${year} — Pipeline Status: O = Ongoing (ปิดได้แล้ว), W = Win`;
+  const tbody = document.getElementById('dealsBody');
+  if (!d.deals.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#475569;padding:24px">ไม่มีข้อมูล Deal ที่ปิดได้ในปีนี้</td></tr>`;
+    return;
+  }
+  const sorted = [...d.deals].sort((a, b) => b.revenue - a.revenue);
+  tbody.innerHTML = sorted.map((deal, i) => {
+    const svcClass = deal.service.toLowerCase().includes('nexiiot') ? 'nexiiot' : 'flowstack';
+    const statusClass = deal.status === 'O' ? 'won' : 'in-progress';
+    const statusLabel = deal.status === 'O' ? 'Ongoing' : 'Win';
+    return `
+      <tr>
+        <td style="color:#475569">${i+1}</td>
+        <td style="font-weight:600;color:#f1f5f9">${deal.name}</td>
+        <td><span class="pill ${svcClass}">${deal.service}</span></td>
+        <td style="color:#94a3b8;font-size:12px">${deal.stage}</td>
+        <td><span class="pill ${statusClass}">${statusLabel}</span></td>
+        <td style="text-align:right;font-weight:700;color:#34d399">฿${fmt(deal.revenue)}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderAll(year) {
+  renderKPI(year);
+  renderTrend(year);
+  renderFunnel(year);
+  renderPie(year);
+  renderBiz(year);
+  renderType(year);
+  renderOwner(year);
+  renderDeals(year);
+}
+
+// ======================== MODAL ========================
+function openModal() {
+  document.getElementById('modalYear').textContent = currentYear;
+  // update month options based on year
+  const sel = document.getElementById('f_month');
+  const yr = currentYear === 2026 ? '26' : '25';
+  const months = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  sel.innerHTML = `<option value="">— ไม่ระบุ —</option>` +
+    months.map(m => `<option value="${m} ${yr}">${m} ${yr}</option>`).join('');
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  clearForm();
+}
+function closeOnOverlay(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+function clearForm() {
+  ['f_name','f_revenue'].forEach(id => document.getElementById(id).value = '');
+  ['f_type','f_service','f_stage','f_status','f_owner','f_month'].forEach(id => {
+    document.getElementById(id).selectedIndex = 0;
+  });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function submitEntry() {
+  const name = document.getElementById('f_name').value.trim();
+  if (!name) { document.getElementById('f_name').focus(); return; }
+
+  const type    = document.getElementById('f_type').value;
+  const service = document.getElementById('f_service').value;
+  const stage   = document.getElementById('f_stage').value;
+  const status  = document.getElementById('f_status').value;
+  const owner   = document.getElementById('f_owner').value;
+  const revenue = parseFloat(document.getElementById('f_revenue').value) || 0;
+  const month   = document.getElementById('f_month').value;
+
+  const d = data[currentYear];
+
+  // Update totals
+  const entry = { year: currentYear, name, type, service, stage, status, owner, revenue, month, createdAt: Date.now() };
+
+  closeModal();
+  applyEntry(entry, true);
+  saveEntryToFirebase(entry);
+  showToast(`✓ เพิ่ม "${name}" สำเร็จ — บันทึกขึ้น Firebase แล้ว`);
+}
+
+// Init (เรียกหลัง login สำเร็จ)
+async function init() {
+  await loadEntriesFromFirebase();
+  renderAll(2026);
+}
+
+// Boot
+checkSession();
+</script>
+
+
+</body></html>
